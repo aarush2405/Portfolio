@@ -167,32 +167,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-  // 4. 3D Card Tilt
+  const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // 4. 3D Card Tilt & Radial Spotlight
   const initCardTilt = () => {
-    if (prefersReducedMotion || window.innerWidth < 768) return;
-    
+    if (prefersReducedMotion || !hasFinePointer) return;
+
     const cards = document.querySelectorAll('.project-card, .bento-item');
     cards.forEach(card => {
       const reflection = card.querySelector('.light-reflection');
-      
+
       card.addEventListener('mousemove', (e) => {
         const rect = card.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        
+
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+
         const centerX = rect.width / 2;
         const centerY = rect.height / 2;
-        
-        const rotateX = ((y - centerY) / centerY) * -5;
-        const rotateY = ((x - centerX) / centerX) * 5;
-        
-        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
-        
+
+        const rotateX = ((y - centerY) / centerY) * -4;
+        const rotateY = ((x - centerX) / centerX) * 4;
+
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+
         if (reflection) {
           reflection.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.15), transparent 50%)`;
         }
       });
-      
+
       card.addEventListener('mouseleave', () => {
         card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
         card.style.transition = 'transform 0.5s ease';
@@ -206,24 +211,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 5. Magnetic Buttons
   const initMagneticButtons = () => {
-    if (prefersReducedMotion || window.innerWidth < 768) return;
-    
+    if (prefersReducedMotion || !hasFinePointer) return;
+
     const buttons = document.querySelectorAll('.magnetic-btn');
     buttons.forEach(btn => {
       btn.addEventListener('mousemove', (e) => {
         const rect = btn.getBoundingClientRect();
         const h = rect.width / 2;
         const v = rect.height / 2;
-        
+
         const x = e.clientX - rect.left - h;
         const y = e.clientY - rect.top - v;
-        
-        const moveX = (x / h) * 15;
-        const moveY = (y / v) * 15;
-        
+
+        const moveX = (x / h) * 12;
+        const moveY = (y / v) * 12;
+
         btn.style.transform = `translate(${moveX}px, ${moveY}px)`;
       });
-      
+
       btn.addEventListener('mouseleave', () => {
         btn.style.transform = 'translate(0px, 0px)';
       });
@@ -270,18 +275,127 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   initScrollReveals();
 
-  // 7. Navbar Blur on Scroll
-  const initNavbarScroll = () => {
+  // 7. Navigation: Scroll Blur, Progress Bar, Active Link & Mobile Drawer
+  const initNavigation = () => {
     const navbar = document.querySelector('.navbar');
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 50) {
-        navbar.classList.add('scrolled');
-      } else {
-        navbar.classList.remove('scrolled');
+    const progressBar = document.getElementById('scroll-progress');
+    const navToggle = document.getElementById('nav-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('section[id]');
+
+    const onScroll = () => {
+      if (navbar) {
+        navbar.classList.toggle('scrolled', window.scrollY > 50);
       }
+      if (progressBar) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+        progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    if (sections.length && navLinks.length) {
+      const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinks.forEach(link => {
+              link.classList.toggle('active', link.getAttribute('data-section') === id);
+            });
+          }
+        });
+      }, { rootMargin: '-40% 0px -45% 0px' });
+
+      sections.forEach(sec => sectionObserver.observe(sec));
+    }
+
+    if (navToggle && mobileMenu) {
+      const closeMenu = () => {
+        navToggle.classList.remove('active');
+        mobileMenu.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+        mobileMenu.setAttribute('aria-hidden', 'true');
+      };
+
+      navToggle.addEventListener('click', () => {
+        const isOpen = mobileMenu.classList.toggle('open');
+        navToggle.classList.toggle('active', isOpen);
+        navToggle.setAttribute('aria-expanded', String(isOpen));
+        mobileMenu.setAttribute('aria-hidden', String(!isOpen));
+      });
+
+      mobileMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', closeMenu);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMenu();
+      });
+    }
+  };
+  initNavigation();
+
+  // 8. Live Mumbai IST Clock
+  const initMumbaiClock = () => {
+    const clockEl = document.getElementById('mumbai-time');
+    if (!clockEl) return;
+
+    const updateClock = () => {
+      try {
+        const formatted = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        }).format(new Date());
+        clockEl.textContent = `${formatted.toUpperCase()} IST`;
+      } catch {
+        clockEl.textContent = 'IST';
+      }
+    };
+
+    updateClock();
+    setInterval(updateClock, 30000);
+  };
+  initMumbaiClock();
+
+  // 9. Copy Contact Info with Toast
+  const initCopyButtons = () => {
+    const toast = document.getElementById('toast');
+    const copyButtons = document.querySelectorAll('.copy-chip[data-copy]');
+    if (!copyButtons.length) return;
+
+    let toastTimer;
+    const showToast = (msg) => {
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    };
+
+    copyButtons.forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const value = btn.getAttribute('data-copy');
+        const originalText = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(value);
+          btn.textContent = 'Copied ✓';
+          showToast(`Copied ${value}`);
+        } catch {
+          showToast(value);
+        }
+        setTimeout(() => {
+          btn.textContent = originalText;
+        }, 1800);
+      });
     });
   };
-  initNavbarScroll();
+  initCopyButtons();
 
   // 8. Typewriter
   const initTypewriter = () => {
@@ -333,6 +447,13 @@ document.addEventListener('DOMContentLoaded', () => {
       card.addEventListener('click', () => {
         const modalId = card.getAttribute('data-modal');
         openModal(modalId);
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const modalId = card.getAttribute('data-modal');
+          openModal(modalId);
+        }
       });
     });
     
