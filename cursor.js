@@ -1,5 +1,34 @@
 (function () {
+  const isTouchOrMobileDevice = () => {
+    const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    const mobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const iPadOS = (/Macintosh/i.test(navigator.userAgent) || navigator.platform === 'MacIntel') && navigator.maxTouchPoints > 1;
+    const isIOS = typeof CSS !== 'undefined' && CSS.supports('-webkit-touch-callout', 'none');
+    return coarsePointer || mobileUA || iPadOS || isIOS;
+  };
+
   const initCanvasCursor = () => {
+    const canvasEl = document.getElementById('canvas');
+    const disableCursor = () => {
+      if (ctx) {
+        ctx.running = false;
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      }
+      if (canvasEl) {
+        canvasEl.style.display = 'none';
+        canvasEl.remove();
+      }
+      document.removeEventListener('mousemove', onMousemove);
+    };
+
+    if (isTouchOrMobileDevice() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (canvasEl) {
+        canvasEl.style.display = 'none';
+        canvasEl.remove();
+      }
+      return;
+    }
+
     var ctx,
       f,
       e = 0,
@@ -103,31 +132,26 @@
     };
 
     function onMousemove(e) {
+      if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) {
+        disableCursor();
+        return;
+      }
       function o() {
         lines = [];
         for (var e = 0; e < E.trails; e++)
           lines.push(new Line({ spring: 0.45 + (e / E.trails) * 0.025 }));
       }
       function c(e) {
-        if (e.touches) {
-          pos.x = e.touches[0].pageX;
-          pos.y = e.touches[0].pageY;
-        } else {
-          pos.x = e.clientX;
-          pos.y = e.clientY;
+        if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) {
+          disableCursor();
+          document.removeEventListener('mousemove', c);
+          return;
         }
-      }
-      function l(e) {
-        if (e.touches.length == 1) {
-          pos.x = e.touches[0].pageX;
-          pos.y = e.touches[0].pageY;
-        }
+        pos.x = e.clientX;
+        pos.y = e.clientY;
       }
       document.removeEventListener('mousemove', onMousemove);
-      document.removeEventListener('touchstart', onMousemove);
       document.addEventListener('mousemove', c);
-      document.addEventListener('touchmove', c);
-      document.addEventListener('touchstart', l);
       c(e);
       o();
       render();
@@ -156,7 +180,6 @@
     }
 
     const renderCanvas = function () {
-      const canvasEl = document.getElementById('canvas');
       if (!canvasEl) return;
       ctx = canvasEl.getContext('2d');
       ctx.running = true;
@@ -168,8 +191,10 @@
         offset: 285,
       });
       document.addEventListener('mousemove', onMousemove);
-      document.addEventListener('touchstart', onMousemove);
-      document.body.addEventListener('orientationchange', resizeCanvas);
+      document.addEventListener('touchstart', disableCursor, { passive: true, once: true });
+      document.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse') disableCursor();
+      }, { passive: true });
       window.addEventListener('resize', resizeCanvas);
       window.addEventListener('focus', () => {
         if (!ctx.running) {
@@ -178,7 +203,7 @@
         }
       });
       window.addEventListener('blur', () => {
-        ctx.running = true;
+        ctx.running = false;
       });
       resizeCanvas();
     };
