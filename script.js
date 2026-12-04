@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ctx = canvas.getContext('2d');
     
     let particles = [];
-    const particleCount = window.innerWidth > 768 ? 80 : 40;
+    const particleCount = window.innerWidth > 768 ? 70 : 22;
     
     const resizeCanvas = () => {
       canvas.width = window.innerWidth;
@@ -225,8 +225,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const rotateY = ((x - centerX) / centerX) * 4;
 
         card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
-        card.style.setProperty('--art-x', `${(((x - centerX) / centerX) * -10).toFixed(2)}px`);
-        card.style.setProperty('--art-y', `${(((y - centerY) / centerY) * -10).toFixed(2)}px`);
 
         if (reflection) {
           reflection.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.15), transparent 50%)`;
@@ -235,8 +233,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       card.addEventListener('mouseleave', () => {
         card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
-        card.style.setProperty('--art-x', '0px');
-        card.style.setProperty('--art-y', '0px');
         card.style.transition = 'transform 0.5s ease';
         setTimeout(() => {
           card.style.transition = '';
@@ -323,24 +319,15 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   initScrollReveals();
 
-  // 6b. Dynamic Hero & Background Scroll Parallax + Marquee Velocity
+  // 6b. Dynamic Hero & Background Scroll Parallax
   const initScrollDynamics = () => {
     if (prefersReducedMotion) return;
     const heroContent = document.getElementById('hero-content');
-    const heroVisualBg = document.querySelector('.hero-visual-bg');
     const bgShapes = document.querySelector('.bg-shapes');
-    const marqueeTrack = document.getElementById('marquee-track');
-    let lastScrollY = window.scrollY;
-    let velocityTimer;
 
     const updateDynamics = () => {
       const y = window.scrollY;
       const vh = window.innerHeight || 800;
-
-      if (heroVisualBg) {
-        const clampedY = Math.min(vh, Math.max(0, y));
-        heroVisualBg.style.setProperty('--hero-scroll-y', `${(clampedY * 0.14).toFixed(1)}px`);
-      }
 
       if (heroContent) {
         if (y <= 0) {
@@ -353,23 +340,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      if (bgShapes) {
+      if (bgShapes && window.innerWidth > 768) {
         bgShapes.style.transform = `translate3d(0, ${-y * 0.08}px, 0)`;
-      }
-
-      if (marqueeTrack && typeof marqueeTrack.getAnimations === 'function') {
-        const delta = Math.min(40, Math.abs(y - lastScrollY));
-        lastScrollY = y;
-        const rate = 1 + delta * 0.08;
-        marqueeTrack.getAnimations().forEach(anim => {
-          anim.playbackRate = rate;
-        });
-        clearTimeout(velocityTimer);
-        velocityTimer = setTimeout(() => {
-          marqueeTrack.getAnimations().forEach(anim => {
-            anim.playbackRate = 1;
-          });
-        }, 120);
       }
     };
 
