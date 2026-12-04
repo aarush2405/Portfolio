@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@200;400;700;900&family=Poppins:wght@700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 
@@ -94,11 +94,12 @@
     </svg>
   </div>
 
-  <!-- Floating Obsidian Glass Navigation -->
+  <!-- Minimalist Editorial Navigation -->
   <nav class="navbar" aria-label="Primary navigation">
     <div class="nav-content">
       <a href="#home" class="nav-brand magnetic-btn">
         <span class="nav-logo">A.N.</span>
+        <span class="nav-divider" aria-hidden="true"></span>
         <span class="nav-status">
           <span class="status-dot" aria-hidden="true"></span>
           <span>Available</span>
@@ -106,33 +107,40 @@
       </a>
 
       <ul class="nav-links">
-        <li><a href="#about" class="nav-link magnetic-btn" data-section="about"><span class="nav-index">01</span>About</a></li>
-        <li><a href="#work" class="nav-link magnetic-btn" data-section="work"><span class="nav-index">02</span>Work</a></li>
-        <li><a href="#contact" class="nav-link magnetic-btn" data-section="contact"><span class="nav-index">03</span>Contact</a></li>
-        <li><a href="resume.pdf" target="_blank" rel="noopener noreferrer" class="nav-cta magnetic-btn">Resume <span aria-hidden="true">↗</span></a></li>
+        <li><a href="#about" class="nav-link magnetic-btn" data-section="about">About</a></li>
+        <li><a href="#work" class="nav-link magnetic-btn" data-section="work">Work</a></li>
+        <li><a href="#contact" class="nav-link magnetic-btn" data-section="contact">Contact</a></li>
       </ul>
 
-      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
-        <span></span>
-        <span></span>
-      </button>
-    </div>
-
-    <!-- Mobile / Tablet Glass Drawer -->
-    <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
-      <a href="#about" class="mobile-link"><span class="nav-index">01</span>About</a>
-      <a href="#work" class="mobile-link"><span class="nav-index">02</span>Selected Work</a>
-      <a href="#contact" class="mobile-link"><span class="nav-index">03</span>Contact</a>
-      <div class="mobile-menu-actions">
-        <a href="tel:+918828034567" class="mobile-phone">+91 88280 34567</a>
-        <a href="resume.pdf" target="_blank" rel="noopener noreferrer" class="nav-cta">Resume ↗</a>
+      <div class="nav-actions">
+        <a href="resume.pdf" target="_blank" rel="noopener noreferrer" class="nav-cta magnetic-btn">Resume <span aria-hidden="true">↗</span></a>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
+          <span></span>
+          <span></span>
+        </button>
       </div>
     </div>
   </nav>
 
+  <!-- Full-Screen Editorial Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+    <div class="mobile-menu-inner">
+      <div class="mobile-menu-links">
+        <a href="#about" class="mobile-link">About</a>
+        <a href="#work" class="mobile-link">Work</a>
+        <a href="#contact" class="mobile-link">Contact</a>
+        <a href="resume.pdf" target="_blank" rel="noopener noreferrer" class="mobile-link mobile-link-cta">Resume <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="mobile-menu-footer">
+        <a href="tel:+918828034567" class="mobile-contact-item">+91 88280 34567</a>
+        <a href="mailto:aarushnalavade@gmail.com" class="mobile-contact-item">aarushnalavade@gmail.com</a>
+      </div>
+    </div>
+  </div>
+
   <!-- Hero Section -->
   <section class="hero" id="home">
-    <div class="hero-content">
+    <div class="hero-content" id="hero-content">
       <div class="hero-badge reveal">
         <span class="status-dot" aria-hidden="true"></span>
         <span>Full Stack &amp; AI Developer • Mumbai</span>
@@ -151,6 +159,28 @@
       </div>
     </div>
   </section>
+
+  <!-- Kinetic Editorial Marquee -->
+  <div class="marquee-band" aria-hidden="true">
+    <div class="marquee-track" id="marquee-track">
+      <div class="marquee-group">
+        <span>Full Stack Engineering</span><span class="marquee-sep">✦</span>
+        <span>AI &amp; Computer Vision</span><span class="marquee-sep">✦</span>
+        <span>React &amp; Next.js</span><span class="marquee-sep">✦</span>
+        <span>Node.js &amp; Cloud AWS</span><span class="marquee-sep">✦</span>
+        <span>UI/UX Craft</span><span class="marquee-sep">✦</span>
+        <span>Mumbai, India</span><span class="marquee-sep">✦</span>
+      </div>
+      <div class="marquee-group">
+        <span>Full Stack Engineering</span><span class="marquee-sep">✦</span>
+        <span>AI &amp; Computer Vision</span><span class="marquee-sep">✦</span>
+        <span>React &amp; Next.js</span><span class="marquee-sep">✦</span>
+        <span>Node.js &amp; Cloud AWS</span><span class="marquee-sep">✦</span>
+        <span>UI/UX Craft</span><span class="marquee-sep">✦</span>
+        <span>Mumbai, India</span><span class="marquee-sep">✦</span>
+      </div>
+    </div>
+  </div>
 
   <!-- Bento Grid (About & Skills) -->
   <section class="bento-section" id="about">
@@ -423,7 +453,8 @@
     </div>
   </div>
 
-  <script src="cursor.js?v=3"></script>
-  <script src="script.js?v=3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="cursor.js?v=4"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

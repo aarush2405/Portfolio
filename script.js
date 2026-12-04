@@ -1,5 +1,38 @@
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lenis = null;
+
+  // 0. Lenis Smooth Inertia Scrolling (Awwwards-style)
+  const initLenisScroll = () => {
+    if (prefersReducedMotion || typeof Lenis === 'undefined') return;
+
+    lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.5
+    });
+
+    const raf = (time) => {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        const targetId = anchor.getAttribute('href');
+        if (!targetId || targetId === '#') return;
+        const targetEl = document.querySelector(targetId);
+        if (targetEl) {
+          e.preventDefault();
+          lenis.scrollTo(targetEl, { offset: -24 });
+        }
+      });
+    });
+  };
+  initLenisScroll();
 
   // 1. Particle Constellation System (AI Aesthetic)
   const initParticles = () => {
@@ -246,6 +279,13 @@ document.addEventListener('DOMContentLoaded', () => {
             entry.target.classList.add('active-border');
           }
           
+          // Clear stagger delay after reveal so hover effects remain instant
+          if (entry.target.style.transitionDelay) {
+            setTimeout(() => {
+              entry.target.style.transitionDelay = '0s';
+            }, 900);
+          }
+
           // Trigger stats counter
           if (entry.target.classList.contains('stat-card')) {
             const statNode = entry.target.querySelector('.stat-number');
@@ -271,9 +311,62 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }, { threshold: 0.1 });
 
+    document.querySelectorAll('.bento-grid .bento-item, .projects-list .project-card').forEach((card, idx) => {
+      card.style.transitionDelay = `${(idx % 4) * 0.08}s`;
+    });
+
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
   };
   initScrollReveals();
+
+  // 6b. Dynamic Hero & Background Scroll Parallax + Marquee Velocity
+  const initScrollDynamics = () => {
+    if (prefersReducedMotion) return;
+    const heroContent = document.getElementById('hero-content');
+    const bgShapes = document.querySelector('.bg-shapes');
+    const marqueeTrack = document.getElementById('marquee-track');
+    let lastScrollY = window.scrollY;
+    let velocityTimer;
+
+    const updateDynamics = () => {
+      const y = window.scrollY;
+      const vh = window.innerHeight || 800;
+
+      if (heroContent) {
+        if (y <= 0) {
+          heroContent.style.transform = '';
+          heroContent.style.opacity = '';
+        } else {
+          const progress = Math.min(1, Math.max(0, y / (vh * 0.85)));
+          heroContent.style.transform = `translate3d(0, ${progress * 55}px, 0) scale(${1 - progress * 0.05})`;
+          heroContent.style.opacity = `${Math.max(0, 1 - progress * 1.15)}`;
+        }
+      }
+
+      if (bgShapes) {
+        bgShapes.style.transform = `translate3d(0, ${-y * 0.08}px, 0)`;
+      }
+
+      if (marqueeTrack && typeof marqueeTrack.getAnimations === 'function') {
+        const delta = Math.min(40, Math.abs(y - lastScrollY));
+        lastScrollY = y;
+        const rate = 1 + delta * 0.08;
+        marqueeTrack.getAnimations().forEach(anim => {
+          anim.playbackRate = rate;
+        });
+        clearTimeout(velocityTimer);
+        velocityTimer = setTimeout(() => {
+          marqueeTrack.getAnimations().forEach(anim => {
+            anim.playbackRate = 1;
+          });
+        }, 120);
+      }
+    };
+
+    window.addEventListener('scroll', () => requestAnimationFrame(updateDynamics), { passive: true });
+    updateDynamics();
+  };
+  initScrollDynamics();
 
   // 7. Navigation: Scroll Blur, Progress Bar, Active Link & Mobile Drawer
   const initNavigation = () => {
@@ -319,6 +412,8 @@ document.addEventListener('DOMContentLoaded', () => {
         mobileMenu.classList.remove('open');
         navToggle.setAttribute('aria-expanded', 'false');
         mobileMenu.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (lenis) lenis.start();
       };
 
       navToggle.addEventListener('click', () => {
@@ -326,6 +421,11 @@ document.addEventListener('DOMContentLoaded', () => {
         navToggle.classList.toggle('active', isOpen);
         navToggle.setAttribute('aria-expanded', String(isOpen));
         mobileMenu.setAttribute('aria-hidden', String(!isOpen));
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+        if (lenis) {
+          if (isOpen) lenis.stop();
+          else lenis.start();
+        }
       });
 
       mobileMenu.querySelectorAll('a').forEach(link => {
@@ -333,7 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeMenu();
+        if (e.key === 'Escape' && mobileMenu.classList.contains('open')) closeMenu();
       });
     }
   };
@@ -435,12 +535,14 @@ document.addEventListener('DOMContentLoaded', () => {
       overlay.classList.add('active');
       modal.classList.add('active');
       document.body.style.overflow = 'hidden';
+      if (lenis) lenis.stop();
     };
     
     const closeAllModals = () => {
       document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
       overlay.classList.remove('active');
       document.body.style.overflow = '';
+      if (lenis) lenis.start();
     };
     
     expandables.forEach(card => {
