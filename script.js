@@ -34,172 +34,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   initLenisScroll();
 
-  // 1. Particle Constellation System (AI Aesthetic)
-  const initParticles = () => {
-    if (prefersReducedMotion) return;
-    const canvas = document.getElementById('particle-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    
-    let particles = [];
-    const particleCount = window.innerWidth > 768 ? 70 : 22;
-    
-    const resizeCanvas = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    
-    window.addEventListener('resize', () => {
-      clearTimeout(window.resizeTimer);
-      window.resizeTimer = setTimeout(resizeCanvas, 200);
-    });
-    resizeCanvas();
-
-    let mouse = { x: null, y: null };
-    document.addEventListener('mousemove', (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    });
-
-    class Particle {
-      constructor() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.vx = (Math.random() - 0.5) * 1;
-        this.vy = (Math.random() - 0.5) * 1;
-        this.radius = Math.random() * 2 + 0.5;
-        this.color = Math.random() > 0.5 ? 'rgba(0, 240, 255, ' : 'rgba(255, 255, 255, ';
-        this.opacity = Math.random() * 0.4 + 0.1;
-      }
-      
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        
-        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-        
-        if (mouse.x && mouse.y) {
-          const dx = mouse.x - this.x;
-          const dy = mouse.y - this.y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-          
-          if (distance < 120) {
-            this.x -= dx * 0.02;
-            this.y -= dy * 0.02;
-          }
-        }
-      }
-      
-      draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.color + this.opacity + ')';
-        ctx.fill();
-      }
-    }
-
-    for (let i = 0; i < particleCount; i++) {
-      particles.push(new Particle());
-    }
-
-    const animateParticles = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      for (let i = 0; i < particles.length; i++) {
-        particles[i].update();
-        particles[i].draw();
-        
-        for (let j = i; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-          
-          if (distance < 150) {
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(255, 255, 255, ${0.1 - distance/1500})`;
-            ctx.lineWidth = 1;
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-      requestAnimationFrame(animateParticles);
-    };
-    
-    animateParticles();
-  };
-  initParticles();
-
-  // 2. Water Fill Scroll Effect
-  const initWaterFill = () => {
-    const filledText = document.getElementById('water-fill-text');
-    if (!filledText) return;
-    const container = document.querySelector('.water-text-container');
-    if (!container) return;
-
-    // Add wave SVG overlay for water physics effect
-    const waveSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    waveSvg.setAttribute('viewBox', '0 0 1200 60');
-    waveSvg.setAttribute('preserveAspectRatio', 'none');
-    waveSvg.style.cssText = 'position:absolute;left:0;width:100%;height:30px;z-index:5;pointer-events:none;transition:top 0.1s ease-out;';
-    waveSvg.innerHTML = `
-      <defs>
-        <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#00f0ff"/>
-          <stop offset="50%" stop-color="#8a2be2"/>
-          <stop offset="100%" stop-color="#ff6ec7"/>
-        </linearGradient>
-      </defs>
-      <path fill="url(#waveGrad)" opacity="0.6">
-        <animate attributeName="d"
-          dur="3s"
-          repeatCount="indefinite"
-          values="
-            M0,30 C200,10 400,50 600,30 C800,10 1000,50 1200,30 L1200,60 L0,60 Z;
-            M0,30 C200,50 400,10 600,30 C800,50 1000,10 1200,30 L1200,60 L0,60 Z;
-            M0,30 C200,10 400,50 600,30 C800,10 1000,50 1200,30 L1200,60 L0,60 Z
-          "/>
-      </path>
-      <path fill="url(#waveGrad)" opacity="0.3">
-        <animate attributeName="d"
-          dur="4s"
-          repeatCount="indefinite"
-          values="
-            M0,35 C150,15 350,55 550,35 C750,15 950,55 1200,35 L1200,60 L0,60 Z;
-            M0,35 C150,55 350,15 550,35 C750,55 950,15 1200,35 L1200,60 L0,60 Z;
-            M0,35 C150,15 350,55 550,35 C750,15 950,55 1200,35 L1200,60 L0,60 Z
-          "/>
-      </path>
-    `;
-    container.appendChild(waveSvg);
-
-    const updateFill = () => {
-      const rect = container.getBoundingClientRect();
-      const viewportH = window.innerHeight;
-      // Calculate how far the text has scrolled — fill starts when it's in the center
-      // and completes when it reaches the top
-      const progress = Math.min(1, Math.max(0, 1 - (rect.top / (viewportH * 0.6))));
-      
-      // The clip-path reveals from bottom to top
-      const clipPercent = 100 - (progress * 100);
-      filledText.style.clipPath = `inset(${clipPercent}% 0 0 0)`;
-      
-      // Position the wave SVG at the water line
-      const containerH = rect.height;
-      const waveTop = containerH * (clipPercent / 100) - 15;
-      waveSvg.style.top = `${waveTop}px`;
-      waveSvg.style.opacity = progress > 0.01 && progress < 0.99 ? '1' : '0';
-    };
-
-    window.addEventListener('scroll', updateFill, { passive: true });
-    updateFill();
-  };
-  initWaterFill();
-
-
-
   const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   // 4. 3D Card Tilt & Radial Spotlight
@@ -319,29 +153,23 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   initScrollReveals();
 
-  // 6b. Dynamic Hero & Background Scroll Parallax
+  // 6b. Dynamic Hero Scroll Parallax
   const initScrollDynamics = () => {
     if (prefersReducedMotion) return;
     const heroContent = document.getElementById('hero-content');
-    const bgShapes = document.querySelector('.bg-shapes');
+    if (!heroContent) return;
 
     const updateDynamics = () => {
       const y = window.scrollY;
       const vh = window.innerHeight || 800;
 
-      if (heroContent) {
-        if (y <= 0) {
-          heroContent.style.transform = '';
-          heroContent.style.opacity = '';
-        } else {
-          const progress = Math.min(1, Math.max(0, y / (vh * 0.85)));
-          heroContent.style.transform = `translate3d(0, ${progress * 55}px, 0) scale(${1 - progress * 0.05})`;
-          heroContent.style.opacity = `${Math.max(0, 1 - progress * 1.15)}`;
-        }
-      }
-
-      if (bgShapes && window.innerWidth > 768) {
-        bgShapes.style.transform = `translate3d(0, ${-y * 0.08}px, 0)`;
+      if (y <= 0) {
+        heroContent.style.transform = '';
+        heroContent.style.opacity = '';
+      } else {
+        const progress = Math.min(1, Math.max(0, y / (vh * 0.85)));
+        heroContent.style.transform = `translate3d(0, ${progress * 55}px, 0) scale(${1 - progress * 0.05})`;
+        heroContent.style.opacity = `${Math.max(0, 1 - progress * 1.15)}`;
       }
     };
 
