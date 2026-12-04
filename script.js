@@ -36,6 +36,118 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+  // 1. Particle Constellation System (Optimized AI Aesthetic)
+  const initParticles = () => {
+    if (prefersReducedMotion) return;
+    const canvas = document.getElementById('particle-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    let particles = [];
+    const particleCount = window.innerWidth > 768 ? 64 : 22;
+    const maxDistSq = 150 * 150;
+    const mouseDistSq = 120 * 120;
+
+    const resizeCanvas = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resizeCanvas, 200);
+    });
+    resizeCanvas();
+
+    let mouse = { x: null, y: null };
+    if (hasFinePointer) {
+      document.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      }, { passive: true });
+    }
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.9;
+        this.vy = (Math.random() - 0.5) * 0.9;
+        this.radius = Math.random() * 2 + 0.5;
+        this.fill = (Math.random() > 0.5 ? 'rgba(0, 240, 255, ' : 'rgba(255, 255, 255, ') + (Math.random() * 0.4 + 0.1) + ')';
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx = mouse.x - this.x;
+          const dy = mouse.y - this.y;
+          if (dx * dx + dy * dy < mouseDistSq) {
+            this.x -= dx * 0.02;
+            this.y -= dy * 0.02;
+          }
+        }
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.fill;
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < particleCount; i++) {
+      particles.push(new Particle());
+    }
+
+    let rafId = null;
+    const animateParticles = () => {
+      if (document.hidden) {
+        rafId = null;
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const distSq = dx * dx + dy * dy;
+
+          if (distSq < maxDistSq) {
+            const distance = Math.sqrt(distSq);
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.1 - distance / 1500})`;
+            ctx.lineWidth = 1;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      rafId = requestAnimationFrame(animateParticles);
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !rafId) {
+        rafId = requestAnimationFrame(animateParticles);
+      }
+    });
+
+    rafId = requestAnimationFrame(animateParticles);
+  };
+  initParticles();
+
   // 4. 3D Card Tilt & Radial Spotlight
   const initCardTilt = () => {
     if (prefersReducedMotion || !hasFinePointer) return;
@@ -153,23 +265,29 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   initScrollReveals();
 
-  // 6b. Dynamic Hero Scroll Parallax
+  // 6b. Dynamic Hero & Background Scroll Parallax
   const initScrollDynamics = () => {
     if (prefersReducedMotion) return;
     const heroContent = document.getElementById('hero-content');
-    if (!heroContent) return;
+    const bgShapes = document.querySelector('.bg-shapes');
 
     const updateDynamics = () => {
       const y = window.scrollY;
       const vh = window.innerHeight || 800;
 
-      if (y <= 0) {
-        heroContent.style.transform = '';
-        heroContent.style.opacity = '';
-      } else {
-        const progress = Math.min(1, Math.max(0, y / (vh * 0.85)));
-        heroContent.style.transform = `translate3d(0, ${progress * 55}px, 0) scale(${1 - progress * 0.05})`;
-        heroContent.style.opacity = `${Math.max(0, 1 - progress * 1.15)}`;
+      if (heroContent) {
+        if (y <= 0) {
+          heroContent.style.transform = '';
+          heroContent.style.opacity = '';
+        } else {
+          const progress = Math.min(1, Math.max(0, y / (vh * 0.85)));
+          heroContent.style.transform = `translate3d(0, ${progress * 55}px, 0) scale(${1 - progress * 0.05})`;
+          heroContent.style.opacity = `${Math.max(0, 1 - progress * 1.15)}`;
+        }
+      }
+
+      if (bgShapes && window.innerWidth > 768) {
+        bgShapes.style.transform = `translate3d(0, ${-y * 0.08}px, 0)`;
       }
     };
 

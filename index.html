@@ -13,16 +13,62 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@200;400;700;900&family=Poppins:wght@700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 
   <!-- Top Scroll Progress Bar -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- WebGL Liquid Glass Refraction Background -->
+  <!-- Interactive AI/Futuristic Background -->
   <canvas id="particle-canvas"></canvas>
   <canvas class="pointer-events-none fixed inset-0" id="canvas"></canvas>
+
+  <!-- Background Decorative Shapes (Coolshapes-inspired) -->
+  <div class="bg-shapes" aria-hidden="true">
+    <!-- Star Shape -->
+    <svg class="bg-shape shape-1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cs-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#00f0ff"/>
+          <stop offset="50%" stop-color="#8a2be2"/>
+          <stop offset="100%" stop-color="#ff0080"/>
+        </linearGradient>
+      </defs>
+      <path d="M100 10 L125 75 L195 75 L140 115 L160 185 L100 145 L40 185 L60 115 L5 75 L75 75 Z" fill="url(#cs-grad-1)"/>
+    </svg>
+    <!-- Triangle Shape -->
+    <svg class="bg-shape shape-2" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cs-grad-2" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ff6ec7"/>
+          <stop offset="50%" stop-color="#8a2be2"/>
+          <stop offset="100%" stop-color="#4a00e0"/>
+        </linearGradient>
+      </defs>
+      <path d="M100 20 L180 160 L20 160 Z" fill="url(#cs-grad-2)"/>
+    </svg>
+    <!-- Moon Shape -->
+    <svg class="bg-shape shape-3" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cs-grad-3" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00f0ff"/>
+          <stop offset="100%" stop-color="#00ff88"/>
+        </linearGradient>
+      </defs>
+      <path d="M160 100 A 70 70 0 1 1 100 30 A 50 50 0 1 0 160 100 Z" fill="url(#cs-grad-3)"/>
+    </svg>
+    <!-- Ellipse Shape -->
+    <svg class="bg-shape shape-4" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cs-grad-4" x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stop-color="#ffd700"/>
+          <stop offset="100%" stop-color="#ff4444"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="100" cy="100" rx="60" ry="90" fill="url(#cs-grad-4)" transform="rotate(45 100 100)"/>
+    </svg>
+  </div>
 
   <!-- Minimalist Editorial Navigation -->
   <nav class="navbar" aria-label="Primary navigation">
@@ -170,11 +216,10 @@
           </div>
         </div>
 
-        <!-- Location Card (WebGL Liquid Glass Map) -->
+        <!-- Location Card -->
         <div class="bento-item location-card reveal bento-span-2">
           <div class="bento-inner location-inner">
             <img src="assets/images/india-map.webp" alt="India Map with Mumbai pin" class="location-map" loading="lazy" decoding="async">
-            <canvas id="map-glass-canvas" class="map-glass-canvas" aria-hidden="true"></canvas>
             <div class="location-vignette" aria-hidden="true"></div>
             <div class="location-hud">
               <div class="location-place">
@@ -499,8 +544,7 @@
   </div>
 
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script defer src="liquid-glass.js?v=8"></script>
-  <script defer src="cursor.js?v=8"></script>
-  <script defer src="script.js?v=8"></script>
+  <script defer src="cursor.js?v=10"></script>
+  <script defer src="script.js?v=10"></script>
 </body>
 </html>
