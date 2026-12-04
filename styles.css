@@ -517,17 +517,17 @@ h1, h2, h3, h4, h5, h6 {
   height: 100%;
   color: transparent;
   -webkit-text-stroke: 0px transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='200' viewBox='0 0 1000 200'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.95'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0.25'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0,95 Q125,35 250,95 T500,95 T750,95 T1000,95 L1000,200 L0,200 Z'/%3E%3C/svg%3E");
+  background-image: url("assets/images/wave.png");
   background-repeat: repeat;
-  background-size: 500px 1.1em;
+  background-size: 220px 1.1em;
   -webkit-background-clip: text;
   background-clip: text;
-  animation: wave-flow 3.5s linear infinite;
+  animation: wave-flow 2.8s linear infinite;
 }
 
 @keyframes wave-flow {
   0% { background-position: 0 0; }
-  100% { background-position: -500px 0; }
+  100% { background-position: -220px 0; }
 }
 
 .hero-description {
