@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const initCardTilt = () => {
     if (prefersReducedMotion || !hasFinePointer) return;
 
-    const cards = document.querySelectorAll('.project-card, .bento-item');
+    const cards = document.querySelectorAll('.project-card, .bento-item, .partner-card');
     cards.forEach(card => {
       const reflection = card.querySelector('.light-reflection');
 
@@ -311,8 +311,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }, { threshold: 0.1 });
 
-    document.querySelectorAll('.bento-grid .bento-item, .projects-list .project-card').forEach((card, idx) => {
-      card.style.transitionDelay = `${(idx % 4) * 0.08}s`;
+    document.querySelectorAll('.bento-grid .bento-item, .partners-grid .partner-card, .projects-list .project-card').forEach((card, idx) => {
+      card.style.transitionDelay = `${(idx % 3) * 0.08}s`;
     });
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
