@@ -453,11 +453,48 @@ h1, h2, h3, h4, h5, h6 {
   align-items: center;
   justify-content: center;
   position: relative;
+  overflow: hidden;
   text-align: center;
   padding: 8rem 1.25rem 4rem;
 }
 
+.hero-visual-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 48%, rgba(0, 0, 0, 0.96) 22%, rgba(0, 0, 0, 0.48) 58%, transparent 88%);
+  mask-image: radial-gradient(ellipse 78% 72% at 50% 48%, rgba(0, 0, 0, 0.96) 22%, rgba(0, 0, 0, 0.48) 58%, transparent 88%);
+  mix-blend-mode: screen;
+  opacity: 0.32;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  translate: 0 var(--hero-scroll-y, 0px);
+  animation: ambient-breathe 22s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes ambient-breathe {
+  0% {
+    transform: scale(1.03) translate3d(0%, 0%, 0);
+    opacity: 0.28;
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1%, -1%, 0);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(1.05) translate3d(1%, -1.5%, 0);
+    opacity: 0.32;
+  }
+}
+
 .hero-content {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -703,6 +740,32 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+
+.bento-art-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  opacity: 0.16;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: radial-gradient(circle at 82% 28%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 90%);
+  mask-image: radial-gradient(circle at 82% 28%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 90%);
+  translate: var(--art-x, 0px) var(--art-y, 0px);
+  scale: 1.02;
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), scale 0.8s cubic-bezier(0.16, 1, 0.3, 1), translate 0.35s ease-out;
+  animation: ken-burns-drift 24s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.bio-card:hover .bento-art-bg {
+  opacity: 0.3;
+  scale: 1.09;
 }
 
 .bento-span-2 {
@@ -1101,6 +1164,45 @@ h1, h2, h3, h4, h5, h6 {
   opacity: 0;
   transition: opacity 0.35s ease;
   pointer-events: none;
+  z-index: 2;
+}
+
+.partner-art-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  opacity: 0.18;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.86) 55%, rgba(0, 0, 0, 0.72) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.86) 55%, rgba(0, 0, 0, 0.72) 100%);
+  filter: saturate(1.08) contrast(1.04);
+  translate: var(--art-x, 0px) var(--art-y, 0px);
+  scale: 1;
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), scale 0.8s cubic-bezier(0.16, 1, 0.3, 1), translate 0.35s ease-out;
+  animation: ken-burns-drift 20s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.partner-card:hover .partner-art-bg {
+  opacity: 0.34;
+  scale: 1.08;
+}
+
+@keyframes ken-burns-drift {
+  0% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.05) translate3d(1.5%, 1%, 0);
+  }
 }
 
 .partner-card:hover {
@@ -1114,6 +1216,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .partner-top {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1167,6 +1271,7 @@ h1, h2, h3, h4, h5, h6 {
   justify-content: center;
   padding: 1rem 1.35rem;
   position: relative;
+  z-index: 1;
   overflow: hidden;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1221,6 +1326,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .partner-body {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -1291,7 +1398,40 @@ h1, h2, h3, h4, h5, h6 {
   animation: border-flow 6s linear infinite;
 }
 
+.project-art-wrap {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.project-art-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.16;
+  mix-blend-mode: screen;
+  user-select: none;
+  -webkit-mask-image: radial-gradient(circle at 86% 24%, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.46) 56%, transparent 90%);
+  mask-image: radial-gradient(circle at 86% 24%, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.46) 56%, transparent 90%);
+  translate: var(--art-x, 0px) var(--art-y, 0px);
+  scale: 1;
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), scale 0.8s cubic-bezier(0.16, 1, 0.3, 1), translate 0.35s ease-out;
+  animation: ken-burns-drift 22s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.project-card:hover .project-art-bg {
+  opacity: 0.3;
+  scale: 1.08;
+}
+
 .project-content {
+  position: relative;
+  z-index: 1;
   transform: translateZ(40px);
   display: flex;
   flex-direction: column;
@@ -1874,5 +2014,18 @@ h1, h2, h3, h4, h5, h6 {
   .tech-grid {
     grid-template-columns: 1fr;
     gap: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-visual-bg,
+  .partner-art-bg,
+  .bento-art-bg,
+  .project-art-bg {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    translate: 0 0 !important;
+    scale: 1 !important;
   }
 }

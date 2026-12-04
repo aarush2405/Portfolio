@@ -225,6 +225,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const rotateY = ((x - centerX) / centerX) * 4;
 
         card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+        card.style.setProperty('--art-x', `${(((x - centerX) / centerX) * -10).toFixed(2)}px`);
+        card.style.setProperty('--art-y', `${(((y - centerY) / centerY) * -10).toFixed(2)}px`);
 
         if (reflection) {
           reflection.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.15), transparent 50%)`;
@@ -233,6 +235,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       card.addEventListener('mouseleave', () => {
         card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+        card.style.setProperty('--art-x', '0px');
+        card.style.setProperty('--art-y', '0px');
         card.style.transition = 'transform 0.5s ease';
         setTimeout(() => {
           card.style.transition = '';
@@ -323,6 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const initScrollDynamics = () => {
     if (prefersReducedMotion) return;
     const heroContent = document.getElementById('hero-content');
+    const heroVisualBg = document.querySelector('.hero-visual-bg');
     const bgShapes = document.querySelector('.bg-shapes');
     const marqueeTrack = document.getElementById('marquee-track');
     let lastScrollY = window.scrollY;
@@ -331,6 +336,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const updateDynamics = () => {
       const y = window.scrollY;
       const vh = window.innerHeight || 800;
+
+      if (heroVisualBg) {
+        const clampedY = Math.min(vh, Math.max(0, y));
+        heroVisualBg.style.setProperty('--hero-scroll-y', `${(clampedY * 0.14).toFixed(1)}px`);
+      }
 
       if (heroContent) {
         if (y <= 0) {
